@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RANscape · Subiyanto</title>
+<meta name="description" content="RANscape: an interactive demo of RAN topology, inventory and configuration, built on an invented mobile network.">
+<link rel="canonical" href="https://subitobito.github.io/ranscape/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RANscape · a project by Subiyanto">
+<meta property="og:description" content="RAN topology, inventory and configuration in one place. An interactive demo on an invented network.">
+<meta property="og:url" content="https://subitobito.github.io/ranscape/">
+<meta property="og:image" content="https://subitobito.github.io/ranscape/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 9 21 13 24 23 11 24zM8 9l3 15M21 13 11 24' fill='none' stroke='%231d1d1f' stroke-width='2'/%3E%3Ccircle cx='8' cy='9' r='4' fill='%230071e3'/%3E%3Ccircle cx='21' cy='13' r='5' fill='%230071e3'/%3E%3Ccircle cx='24' cy='23' r='4' fill='%231f9d4d'/%3E%3Ccircle cx='11' cy='24' r='4.5' fill='%23f56300'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f5f7;--tile:#fff;--tile-2:#e8e8ed;--text:#1d1d1f;--muted:#6e6e73;--line:#d2d2d7;
+  --pink:#0066cc;--teal:#007a2f;--red:#d70015;
+  --sea:#e3ecf1;--land:#fff;--shore:#c9d6dd;
+  --n-core:#0071e3;--n-agg:#1d1d1f;--n-acc:#86868b;--n-mw:#f56300;--n-ran:#1f9d4d;--link:#a1a1a6;
+  --head-bg:rgba(255,255,255,.8);--shadow:none;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}h1,h2,h3,p,dl,dd,ol,ul{margin:0}ol,ul{padding:0;list-style:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.head{position:sticky;top:0;z-index:20;background:var(--head-bg);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:20px;height:56px;font-size:14px}
+.head a{text-decoration:none}.head a:hover{text-decoration:underline}
+.back{font-weight:700}.back span{color:var(--muted);font-weight:500}
+.head nav{display:flex;gap:20px;margin-left:auto;color:var(--muted)}
+section{padding:88px 0 0}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.12;letter-spacing:-.02em;font-weight:700;text-wrap:balance;max-width:22ch}
+.sub{color:var(--muted);max-width:62ch;margin-top:12px}
+.tile{background:var(--tile);border-radius:22px;box-shadow:var(--shadow);min-width:0}
+
+.hero{padding-top:64px}
+.hero .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(50px,8.4vw,100px);line-height:.98;letter-spacing:-.045em;font-weight:800}
+.tag{text-wrap:balance;font-size:clamp(20px,2.4vw,28px);line-height:1.25;font-weight:600;color:var(--text);margin:14px 0;letter-spacing:-.01em}
+.lead{font-size:17px;color:var(--muted);max-width:56ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--tile);font-weight:600;font-size:15px;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.main{background:#0071e3;border-color:#0071e3;color:#fff}.btn.main:hover{background:#0077ed}
+#scape{width:100%;max-width:460px;aspect-ratio:1.15;display:block;margin:0 auto}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:44px}
+.facts .tile{padding:22px}
+.facts dt{font-size:14px;color:var(--muted);margin-top:8px}
+.facts dd{font-size:clamp(32px,4vw,44px);line-height:1;font-weight:700;letter-spacing:-.025em}
+.facts .tile{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+
+.demo{margin-top:28px;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;background:var(--tile-2);border-radius:999px;padding:3px}
+.tabs button{border:0;background:none;border-radius:999px;min-height:38px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--tile);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.synth{font-size:13px;color:var(--muted);margin-left:auto}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px}
+.mapbox{position:relative;background:var(--sea);min-width:0}
+#map{display:block;width:100%;cursor:grab}#map.drag{cursor:grabbing}#map.hit{cursor:pointer}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--tile);font-size:18px;font-weight:600;cursor:pointer;display:grid;place-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 16px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);background:var(--tile)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.legend i.sq{border-radius:2px}.legend i.di{border-radius:1px;transform:rotate(45deg)}
+.legend i.dash{width:20px;height:0;border-radius:0;background:none;border-top:2px dashed var(--pink)}
+.side{padding:18px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:16px;min-width:0}
+.side label.f{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+.side input[type=search]{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.cov b{font-size:34px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cov p{font-size:13px;color:var(--muted);margin-top:4px}
+.sw{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;line-height:1.4}
+.sw input{width:20px;height:20px;margin:0;flex:none;accent-color:#0071e3}
+.info{border-top:1px solid var(--line);padding-top:16px;min-height:220px}
+.info h3{font-size:18px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.info p{font-size:14px;color:var(--muted);margin-top:4px}
+.info .path{margin:12px 0 14px;font-size:14px}
+.path li{position:relative;padding:3px 0 3px 20px;overflow-wrap:anywhere}
+.path li::before{content:"";position:absolute;left:2px;top:10px;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.path li:not(:last-child)::after{content:"";position:absolute;left:6px;top:19px;bottom:-10px;width:1px;background:var(--link)}
+.path small{color:var(--muted);font-size:13px}
+.info .out{color:var(--red);font-weight:600}.info .ok{color:var(--teal);font-weight:600}
+.info .btn{min-height:40px;padding:0 16px;font-size:14px;margin-top:12px}
+.tabs{overflow-x:auto;scrollbar-width:none;max-width:100%}.tabs button{white-space:nowrap;flex:none}
+.checks{padding:18px}
+.kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.kpi div{border:1px solid var(--line);border-radius:16px;padding:14px}.kpi b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em}.kpi span{font-size:14px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px;margin-top:26px}
+.pane h3{font-size:16px;margin-bottom:8px}
+.hb{display:grid;grid-template-columns:var(--lw,76px) 1fr 52px;gap:12px;align-items:center;width:100%;min-height:36px;border:0;background:none;padding:0;text-align:left;font-size:14px;border-radius:6px}
+button.hb{cursor:pointer}button.hb:hover span{text-decoration:underline}
+.hb i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--n-ran);width:var(--w)}.hb em{font-style:normal;background:var(--tile-2);border-radius:0 4px 4px 0}
+.hb b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.tool{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.tool label{font-size:13px;font-weight:600;display:grid;gap:5px;flex:0 1 190px;min-width:0}
+.tool input,.tool select{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 12px;font-size:16px;font-weight:400}
+.tool .btn{font-size:14px}.tool .end-r{margin-left:auto}
+.stage{position:relative;height:500px;border-radius:16px;overflow:hidden;background:var(--sea)}.stage>p{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.stage>svg{height:100%}
+.s3{position:absolute;inset:0}.s3 canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}.s3 canvas:active{cursor:grabbing}
+.s3-l{position:absolute;inset:0;pointer-events:none;overflow:hidden}.s3-l span{position:absolute;left:0;top:0;font-size:13px;font-weight:600;line-height:1;padding:6px 9px;border-radius:8px;background:var(--tile);color:var(--text);white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18);transition:opacity .25s}
+.s3-l span.on{background:#0071e3;color:#fff}
+.s3-v{position:absolute;left:10px;bottom:10px;display:flex;background:var(--tile);border-radius:999px;padding:3px;box-shadow:0 1px 4px rgba(0,0,0,.18)}.s3-v button{border:0;background:none;border-radius:999px;min-height:34px;padding:0 12px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}.s3-v button[aria-pressed=true]{background:var(--tile-2);color:var(--text)}
+.s3-b{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;background:var(--tile);border-radius:999px;padding:7px 12px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18)}.s3-b input{margin:0;width:16px;height:16px;accent-color:#0071e3}
+.eqb{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.eqb button{border:1px solid var(--line);background:none;border-radius:999px;min-height:38px;padding:0 14px;font-size:14px;cursor:pointer}.eqb button b{margin-right:5px}.eqb button[aria-pressed=true]{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
+.eqn{font-size:14px;color:var(--muted);min-height:44px;margin-bottom:14px}
+#side-spat .stage{height:300px}#side-spat h3{font-size:18px}#side-spat .hint{margin:4px 0 0}#side-spat,#side-topo{display:flex;flex-direction:column;gap:16px}
+#side-spat select{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 12px;font-size:16px}
+.legend i.fan{border-radius:0;width:14px;height:12px;clip-path:polygon(50% 100%,0 0,100% 0)}
+.sd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 36px;align-items:start}
+.stage svg{width:100%;max-width:330px;display:block;margin:0 auto}.stage svg text{font:600 12px Inter,"Segoe UI",sans-serif;fill:var(--text)}
+.eq{display:flex;flex-wrap:wrap;gap:6px 22px;margin:4px 0 16px;font-size:14px;color:var(--muted)}.eq b{color:var(--text);font-size:18px;margin-right:4px}
+.hop{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:0 0 18px}.hop li{display:flex;align-items:center;gap:7px}.hop li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.ck{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ck button{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:none;border-radius:16px;padding:14px;cursor:pointer}
+.ck button[aria-pressed=true]{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
+.ck b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ck span{font-size:14px;color:var(--muted);line-height:1.35;display:block;margin-top:4px}
+.why{font-size:14px;margin:16px 0 8px;max-width:75ch}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;min-width:640px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:600}td.x{color:var(--red);font-weight:600}
+td button{border:0;background:none;color:var(--pink);font-weight:600;padding:6px 0;cursor:pointer}
+[hidden]{display:none!important}
+/* ?embed: only the demo, shown inside the main portfolio page */
+.embed body{background:var(--tile)}.embed .head,.embed footer,.embed main>section:not(#demo),.embed #demo h2,.embed #demo .sub{display:none}
+.embed #demo{padding:0}.embed #demo .wrap{max-width:none;padding:0}.embed .demo{margin:0;border-radius:0;box-shadow:none}
+
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.qs.four{grid-template-columns:repeat(4,1fr)}.qs li{padding:24px}
+.qs h3{font-size:20px;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+.qs p{font-size:15px;color:var(--muted);margin-top:8px}
+.qs small{display:block;margin-top:14px;font-size:13px;font-weight:600;color:var(--pink)}
+
+.case{display:grid;grid-template-columns:1fr 300px;gap:20px 48px;padding:36px 0;border-top:1px solid var(--line)}
+.cases{margin-top:32px;border-bottom:1px solid var(--line)}
+.case h3{font-size:24px;line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+.case p{margin-top:10px;max-width:64ch;color:var(--muted)}
+.res{font-variant-numeric:tabular-nums;align-self:center}
+.res div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;margin-top:10px}
+.res div b{font-weight:600}
+.res i{grid-column:1/-1;height:10px;border-radius:0 4px 4px 0;background:var(--c);width:max(3px,var(--w))}
+.res small{display:block;font-size:13px;color:var(--muted);margin-top:12px}
+
+.role{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
+.role .tile{padding:26px}.role h3{font-size:18px;margin-bottom:12px}
+.role li{padding:9px 0;border-top:1px solid var(--line);font-size:15px}.role li:first-child{border:0;padding-top:0}
+.role li b{font-weight:600}.role li span{color:var(--muted)}
+.end{padding:96px 0 72px}.end .cta{margin-top:22px}
+footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:13px;color:var(--muted)}
+
+@media (max-width:960px){.mapgrid{grid-template-columns:1fr}.side{border-left:0;border-top:1px solid var(--line)}.info{min-height:0}.kpi{grid-template-columns:repeat(3,1fr)}.sd{grid-template-columns:minmax(0,1fr)}.qs,.qs.four{grid-template-columns:1fr 1fr}.ck{grid-template-columns:1fr 1fr}
+ .case{grid-template-columns:1fr}.res{max-width:420px;width:100%}}
+@media (max-width:640px){.wrap{padding:0 16px}section{padding-top:64px}.hero{padding-top:32px}.hero .wrap{grid-template-columns:1fr;gap:20px}#scape{max-width:260px;order:-1;margin:0}
+ .facts,.qs,.qs.four,.role{grid-template-columns:1fr}.head nav a:not(:last-child){display:none}.synth{margin-left:0}.stage{height:420px}.kpi{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.tool label{flex:1 1 100%}.tool .end-r{margin-left:0}.facts{margin-top:28px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
+</head>
+<body>
+<header class="head"><div class="wrap">
+  <a class="back" href="../">Subiyanto <span>Portfolio</span></a>
+  <nav aria-label="On this page"><a href="#demo">Demo</a><a href="#inside">Inside</a><a href="#how">How it works</a><a href="#contact">Contact</a></nav>
+</div></header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>RANscape</h1>
+      <p class="tag">RAN topology, inventory and configuration in one place</p>
+      <p class="lead">A personal demo built on an invented mobile network. Open any site and see its equipment, its cells and its path back to the core.</p>
+      <div class="cta"><a class="btn main" href="#demo">Try the demo</a><a class="btn" href="#how">How it works</a></div>
+    </div>
+    <canvas id="scape" aria-hidden="true"></canvas>
+  </div>
+  <div class="wrap" style="display:block">
+    <dl class="facts">
+      <div class="tile"><dt>radio sites, all invented for this demo</dt><dd>292</dd></div>
+      <div class="tile"><dt>linked views, from the map down to a single cell</dt><dd>6</dd></div>
+      <div class="tile"><dt>records from any operator or employer</dt><dd>0</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <h2>Break the network and see who loses service</h2>
+    <p class="sub">Select a router, take it out of service and watch the map. Or open a site in 3D and look inside its shelter. Everything runs in your browser.</p>
+    <div class="demo tile">
+      <div class="bar">
+        <div class="tabs" role="tablist" aria-label="Demo views">
+          <button role="tab" id="t-map" aria-controls="v-map" aria-selected="true">Topology</button>
+          <button role="tab" id="t-spat" aria-controls="v-map" aria-selected="false" tabindex="-1">Site map</button>
+          <button role="tab" id="t-site" aria-controls="v-site" aria-selected="false" tabindex="-1">Site detail</button>
+          <button role="tab" id="t-dash" aria-controls="v-dash" aria-selected="false" tabindex="-1">Dashboard</button>
+          <button role="tab" id="t-inv" aria-controls="v-inv" aria-selected="false" tabindex="-1">Inventory</button>
+          <button role="tab" id="t-chk" aria-controls="v-chk" aria-selected="false" tabindex="-1">Data checks</button>
+        </div>
+        <p class="synth">Synthetic data, generated in your browser</p>
+      </div>
+      <div id="v-map" role="tabpanel" aria-labelledby="t-map">
+        <div class="mapgrid">
+          <div class="mapbox">
+            <canvas id="map" role="img" aria-label="Map of an invented mobile network. Use the search field to select an element without a mouse."></canvas>
+            <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit" aria-label="Show the whole network"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
+          </div>
+          <div class="side">
+            <div><label class="f" for="q">Find an element</label><input type="search" id="q" list="ids" placeholder="Try SITE-0042" autocomplete="off"><datalist id="ids"></datalist></div>
+            <div id="side-topo"><div class="cov" aria-live="polite"><b id="cov"></b><p id="covt"></p></div>
+            <label class="sw"><input type="checkbox" id="rest" checked><span>Include links restored from ARP and MAC data</span></label>
+            <div class="info" id="info" aria-live="polite"></div></div>
+            <div id="side-spat" hidden>
+              <div class="stage" id="st-spat"></div>
+              <div aria-live="polite"><h3 id="sph"></h3><p class="hint" id="spp"></p></div>
+              <div><button type="button" class="btn main" id="spo">Open site detail</button></div>
+              <div><label class="f" for="spt">Technology on the map</label><select id="spt"><option value="">4G and 5G</option><option value="L">4G</option><option value="N">5G</option></select></div>
+              <label class="sw"><input type="checkbox" id="spb"><span>Mark sites with flagged data in red</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="legend" id="lg-spat" hidden><span><i class="fan" style="--c:var(--n-ran)"></i>Antenna direction</span><span>Select a site to see it in 3D</span></div>
+        <div class="legend" id="lg-topo"><span><i style="--c:var(--n-core)"></i>Core router</span><span><i class="sq" style="--c:var(--n-agg)"></i>Aggregation router</span><span><i style="--c:var(--n-acc)"></i>Access router</span><span><i class="di" style="--c:var(--n-mw)"></i>Microwave</span><span><i style="--c:var(--n-ran)"></i>Radio site</span><span><i class="dash"></i>Restored link</span></div>
+      </div>
+      <div id="v-dash" role="tabpanel" aria-labelledby="t-dash" class="checks" hidden></div>
+      <div id="v-site" role="tabpanel" aria-labelledby="t-site" class="checks" hidden>
+        <div class="tool"><label>Radio site<select id="ss"></select></label><button type="button" class="btn" id="sp">Previous</button><button type="button" class="btn" id="sn">Next</button><button type="button" class="btn end-r" id="sm">Show on map</button></div>
+        <div class="sd" id="sd"></div>
+      </div>
+      <div id="v-inv" role="tabpanel" aria-labelledby="t-inv" class="checks" hidden>
+        <div class="tool"><label>Search by ID<input type="search" id="iq" placeholder="Try MW-01" autocomplete="off"></label><label>Type<select id="it"></select></label><label>Area<select id="ia"></select></label><button type="button" class="btn end-r" id="icsv">Download CSV</button></div>
+        <div class="tw" tabindex="0" role="region" aria-label="Inventory table"><table><thead><tr><th>ID</th><th>Type</th><th>Vendor</th><th>Area</th><th>Connected to</th><th>Hops to core</th><th></th></tr></thead><tbody id="irows"></tbody></table></div>
+        <p class="hint" id="icount" aria-live="polite"></p><button type="button" class="btn" id="imore" style="margin-top:10px">Show 10 more</button>
+      </div>
+      <div id="v-chk" role="tabpanel" aria-labelledby="t-chk" class="checks" hidden>
+        <div class="ck" id="ck"></div>
+        <p class="why" id="why"></p>
+        <div class="tw" tabindex="0" role="region" aria-label="Cells found by this check"><table><thead><tr><th>Site</th><th>Cell</th><th>Band</th><th>PCI</th><th>Bandwidth</th><th>Antenna height</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inside">
+  <div class="wrap">
+    <h2>Four subjects, one picture</h2>
+    <ul class="qs four">
+      <li class="tile"><h3>RAN</h3><p>4G and 5G cells, with antenna direction on the map and equipment in 3D.</p></li>
+      <li class="tile"><h3>Topology</h3><p>Every hop from a radio site through microwave and routers to the core.</p></li>
+      <li class="tile"><h3>Inventory</h3><p>Search and filter each element, then download the list.</p></li>
+      <li class="tile"><h3>Configuration</h3><p>Checks that point to the exact cells with settings worth a look.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="cases">
+      <article class="case">
+        <div><h3>It finds another way</h3>
+        <p>Take a router out of service and the demo searches the network again. Sites with a second route stay up, and the rest turn red.</p></div>
+        <div class="res"><a class="btn" href="#demo" id="tryfail">Break a router</a></div>
+      </article>
+      <article class="case">
+        <div><h3>It says what it guessed</h3>
+        <p>Connection records are rarely complete. Links restored from other traces are drawn as dashed lines, so nobody mistakes them for confirmed ones.</p></div>
+        <div class="res"><a class="btn" href="#demo" id="tryrest">Hide restored links</a></div>
+      </article>
+      <article class="case">
+        <div><h3>It turns a number into a list</h3>
+        <p>Each data check opens the cells behind it, so a finding can become a task.</p></div>
+        <div class="res"><a class="btn" href="#demo" id="trychk">See the checks</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="built">
+  <div class="wrap">
+    <h2>Behind the demo</h2>
+    <div class="role">
+      <div class="tile"><h3>Where the idea comes from</h3><p class="hint" style="font-size:15px">More than 15 years in telecom performance and data. The same question kept coming back: what is connected to what, and can the data be trusted?</p></div>
+      <div class="tile"><h3>Built with</h3><ul>
+        <li><b>Data.</b> <span>A network generated in the browser</span></li>
+        <li><b>Map.</b> <span>JavaScript and Canvas</span></li>
+        <li><b>3D site.</b> <span>Three.js</span></li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="end">
+  <div class="wrap">
+    <h2>Want to talk about it?</h2>
+    <p class="sub">I'm happy to walk you through how it works.</p>
+    <div class="cta"><a class="btn main" href="mailto:subitobito@gmail.com?subject=RANscape">Email me</a><a class="btn" href="https://linkedin.com/in/subiyanto" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="../">Full portfolio</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">© 2026 Subiyanto. A personal demo with invented data. It contains no operator, vendor or employer data.</div></footer>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let seed=20;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const pad=(n,l)=>String(n).padStart(l,'0');
+
+/* ---------- synthetic network ---------- */
+const TYPE={core:'Core router',agg:'Aggregation router',acc:'Access router',mw:'Microwave',ran:'Radio site'};
+const N=[],L=[],by={},cnt={core:0,agg:0,acc:0,mw:0,ran:0},PRE={core:'CORE-',agg:'AGG-',acc:'ACC-',mw:'MW-',ran:'SITE-'};
+const node=(t,x,y)=>{const n={i:N.length,t,x,y,id:PRE[t]+pad(++cnt[t],t==='ran'?4:t==='core'?1:t==='agg'?2:3),adj:[]};N.push(n);by[n.id]=n;return n};
+const link=(a,b,restored)=>{const l={a,b,r:!!restored};L.push(l);a.adj.push([b,l]);b.adj.push([a,l])};
+const cores=[[175,190],[330,400],[495,215],[640,420],[790,190],[880,430]].map(p=>node('core',...p));
+[[0,1],[1,3],[3,5],[5,4],[4,2],[2,0],[2,3]].forEach(([a,b])=>link(cores[a],cores[b]));
+for(const c of cores){
+  const off=rnd()*6.28,ring=[];
+  for(let i=0;i<4;i++){const a=off+i*1.57+rnd()*.4,r=62+rnd()*22;ring.push(node('agg',c.x+r*1.15*Math.cos(a),c.y+r*Math.sin(a)))}
+  link(c,ring[0]);link(ring[0],ring[1]);link(ring[1],ring[2]);link(ring[2],ring[3]);link(ring[3],c);
+  for(const g of ring){
+    const out=Math.atan2(g.y-c.y,g.x-c.x);
+    for(let k=0;k<3;k++){
+      const a=out+(k-1)*1.05+rnd()*.4-.2,r=26+rnd()*20,h=node(rnd()<.45?'mw':'acc',g.x+r*Math.cos(a),g.y+r*Math.sin(a));
+      link(g,h,rnd()<.13);
+      let from=h;
+      if(h.t==='mw'&&rnd()<.5){from=node('mw',h.x+20*Math.cos(a),h.y+20*Math.sin(a));link(h,from,rnd()<.12)}
+      const m=3+Math.floor(rnd()*3)+[0,1,-1,0,-1,1][c.i];
+      for(let s=0;s<m;s++){const b=a+(s-(m-1)/2)*.85+rnd()*.3,q=10+rnd()*11;link(from,node('ran',from.x+q*Math.cos(b),from.y+q*Math.sin(b)),rnd()<.05)}
+    }
+  }
+}
+const sites=N.filter(n=>n.t==='ran');
+/* area = the core ring a node was generated around; vendors are invented */
+let ar=0;for(const n of N){if(n.t==='agg'&&n.i>=cores.length)ar=Math.floor((+n.id.slice(4)-1)/4);n.area=n.t==='core'?n.i:ar;n.vendor='Vendor '+'ABC'[(n.i*7+n.area)%3]}
+
+/* ---------- synthetic cells, with a few planted mistakes ---------- */
+const cells=[];
+for(const s of sites){
+  s.az=Math.floor(rnd()*120);const h=20+Math.floor(rnd()*8)*4,base=Math.floor(rnd()*165)*3;
+  const bands=rnd()<.35?['L1800','N2100']:['L1800'];
+  for(const b of bands)for(let k=0;k<3;k++)cells.push({s,name:s.id+'-'+b+'-'+(k+1),b,pci:base+k,bw:b[0]==='N'?'40':'20',h});
+  const mine=cells.slice(-3),r=rnd();
+  if(r<.03)mine[1].pci=mine[0].pci;else if(r<.05)mine[2].pci=null;else if(r<.08)mine[0].bw='20 MHZ';else if(r<.11)mine[1].h=0;
+}
+const groups={};cells.forEach(c=>{if(c.pci!=null){const k=c.s.id+c.b+c.pci;(groups[k]=groups[k]||[]).push(c)}});
+const CHECKS=[
+ {k:'pci',n:'Same PCI twice at one site',w:'Two cells on one band share a physical cell ID, so phones there may not be able to tell them apart.',r:cells.filter(c=>c.pci!=null&&groups[c.s.id+c.b+c.pci].length>1)},
+ {k:'pci',n:'PCI missing',w:'An active cell without a physical cell ID points to an incomplete export.',r:cells.filter(c=>c.pci==null)},
+ {k:'bw',n:'Bandwidth is not a number',w:'Text such as “20 MHZ” in a number column breaks sums and comparisons later.',r:cells.filter(c=>!/^\d+$/.test(c.bw))},
+ {k:'h',n:'Antenna height is 0 m',w:'A height of zero is almost always an empty field, and it spoils coverage planning.',r:cells.filter(c=>!c.h)}];
+
+/* ---------- paths ---------- */
+let useRest=true,failed=null,sel=null,base,now;
+function reach(down){
+  const dist=new Array(N.length).fill(-1),up=new Array(N.length).fill(null),q=[];
+  for(const c of cores)if(c!==down){dist[c.i]=0;q.push(c)}
+  for(let i=0;i<q.length;i++)for(const[n,l]of q[i].adj)if(n!==down&&dist[n.i]<0&&(useRest||!l.r)){dist[n.i]=dist[q[i].i]+1;up[n.i]=[q[i],l];q.push(n)}
+  return{dist,up};
+}
+const trail=(n,r)=>{const p=[];if(r.dist[n.i]<0)return p;for(let x=n,l=null;x;){const u=r.up[x.i];p.push([x,u?u[1]:null]);x=u?u[0]:null}return p};
+function recalc(){base=reach(null);now=failed?reach(failed):base;panel();draw()}
+
+/* ---------- map ---------- */
+const cv=$('#map'),g=cv.getContext('2d'),X0=Math.min(...N.map(n=>n.x))-42,Y0=Math.min(...N.map(n=>n.y))-42,WW=Math.max(...N.map(n=>n.x))+42-X0,HH=Math.max(...N.map(n=>n.y))+42-Y0,LAND={core:62,agg:42,acc:30,mw:30,ran:29};let W,H,S=1,k=1,ox=0,oy=0,C={};
+const colors=()=>{C={core:css('--n-core'),agg:css('--n-agg'),acc:css('--n-acc'),mw:css('--n-mw'),ran:css('--n-ran'),link:css('--link'),land:css('--land'),shore:css('--shore'),text:css('--text'),red:css('--red'),pink:css('--pink'),tile:css('--tile')}};
+const px=n=>[(n.x-X0)*S*k+ox,(n.y-Y0)*S*k+oy];
+function clamp(){const w=WW*S*k,h=HH*S*k;ox=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,ox));oy=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,oy));cv.style.touchAction=k>1?'none':'pan-y'}
+function size(){W=cv.parentNode.clientWidth;H=Math.round(mode==='spat'&&innerWidth>960?650:Math.min(600,Math.max(230,W*.66)));cv.style.height=H+'px';const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);S=Math.min(W/WW,H/HH);clamp();draw()}
+function zoom(f,cx=W/2,cy=H/2){const n=Math.min(9,Math.max(1,k*f));ox=cx-(cx-ox)*n/k;oy=cy-(cy-oy)*n/k;k=n;clamp();draw()}
+function focus(n,z){k=Math.max(k,z);ox=W/2-(n.x-X0)*S*k;oy=H/2-(n.y-Y0)*S*k;clamp();draw()}
+const R={core:7,agg:5,acc:3.4,mw:3.4,ran:2};
+const rad=n=>R[n.t]*Math.max(.62,Math.min(1.9,S*Math.pow(k,.55)*1.1));
+let pend=false;function draw(){if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;paint()})}}
+function paint(){
+  if(!now)return;const z=S*k;
+  g.clearRect(0,0,W,H);
+  for(const[e,c]of[[2,C.shore],[0,C.land]]){g.fillStyle=c;g.beginPath();for(const n of N){const[x,y]=px(n),r=LAND[n.t]+e;g.moveTo(x+r*z,y);g.arc(x,y,r*z,0,7)}g.fill()}
+  if(mode==='spat')return paintSites(z);
+  const path=sel&&sel!==failed?trail(sel,now):[],hot=new Set(path.map(p=>p[1]).filter(Boolean)),lost=n=>now.dist[n.i]<0;
+  for(const pass of[0,1])for(const l of L){
+    const h=hot.has(l);if(h!==!!pass)continue;if(l.r&&!useRest)continue;
+    const[ax,ay]=px(l.a),[bx,by2]=px(l.b),big=l.a.t==='core'&&l.b.t==='core',cut=l.a===failed||l.b===failed;
+    g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by2);
+    g.strokeStyle=h?C.text:cut?C.red:l.r?C.pink:big?C.core:C.link;g.globalAlpha=h||l.r?1:cut?.8:big?.65:.75;
+    g.lineWidth=h?3:big?2.4:l.r?1.6:Math.min(1.6,.6+.3*z);g.setLineDash(l.r?[5,4]:[]);g.stroke();
+  }
+  g.setLineDash([]);g.globalAlpha=1;
+  if(z>=2.3)for(const s of sites){const[x,y]=px(s);if(x<-30||y<-30||x>W+30||y>H+30)continue;g.fillStyle=lost(s)?C.red:C.ran;g.globalAlpha=.28;for(let i=0;i<3;i++){const a=(s.az+i*120-90)*Math.PI/180;g.beginPath();g.moveTo(x,y);g.arc(x,y,4.6*z,a-.45,a+.45);g.fill()}g.globalAlpha=1}
+  for(const n of N){const[x,y]=px(n),r=rad(n);g.beginPath();if(n.t==='agg')g.rect(x-r*.9,y-r*.9,r*1.8,r*1.8);else if(n.t==='mw'){const d=r*1.3;g.moveTo(x,y-d);g.lineTo(x+d,y);g.lineTo(x,y+d);g.lineTo(x-d,y);g.closePath()}else g.arc(x,y,r,0,7);g.fillStyle=n===failed||lost(n)?C.red:C[n.t];g.fill();if(n.t!=='ran'){g.lineWidth=1.2;g.strokeStyle=C.tile;g.stroke()}
+    if(n===failed){g.strokeStyle=C.red;g.lineWidth=2;g.beginPath();g.arc(x,y,r+5,0,7);g.stroke()}}
+  g.font='600 12px Inter,"Segoe UI",sans-serif';g.textAlign='center';g.lineJoin='round';
+  const tag=n=>{const[x,y]=px(n);if(x<0||y<0||x>W||y>H)return;g.lineWidth=4;g.strokeStyle=C.land;g.strokeText(n.id,x,y-rad(n)-6);g.fillStyle=C.text;g.fillText(n.id,x,y-rad(n)-6)};
+  for(const n of N)if(n!==sel&&((n.t==='core'&&W>500)||(n.t==='agg'&&z>=1.7)||((n.t==='mw'||n.t==='acc')&&z>=3)||(n.t==='ran'&&z>=5)))tag(n);
+  if(sel){const[x,y]=px(sel);g.strokeStyle=C.text;g.lineWidth=2;g.beginPath();g.arc(x,y,rad(sel)+4,0,7);g.stroke();tag(sel)}
+}
+
+/* map of sites only, with the direction of every cell */
+let mode='topo';
+function paintSites(z){
+  const t=$('#spt').value,flag=$('#spb').checked,R2=Math.max(6.5,4.8*z);
+  for(const s of sites){const[x,y]=px(s);if(x<-40||y<-40||x>W+40||y>H+40)continue;const off=t==='N'&&!s.five,c=flag&&s.flag?C.red:C.ran;g.fillStyle=c;
+    if(!off)for(const[q3,o]of t==='N'?[[.72,.7]]:s.five&&!t?[[1,.38],[.62,.6]]:[[1,.45]]){g.globalAlpha=o;for(let i=0;i<3;i++){const a=(s.az+i*120-90)*Math.PI/180;g.beginPath();g.moveTo(x,y);g.arc(x,y,R2*q3,a-.5,a+.5);g.fill()}}
+    g.globalAlpha=off?.25:1;g.beginPath();g.arc(x,y,Math.max(1.6,Math.min(4,z*1.6)),0,7);g.fill();g.globalAlpha=1}
+  g.font='600 12px Inter,"Segoe UI",sans-serif';g.textAlign='center';g.lineJoin='round';
+  const tag=n=>{const[x,y]=px(n),d=R2+7;if(x<0||y<0||x>W||y>H)return;g.lineWidth=4;g.strokeStyle=C.land;g.strokeText(n.id,x,y-d);g.fillStyle=C.text;g.fillText(n.id,x,y-d)};
+  if(z>=5)for(const s of sites)if(s!==sel)tag(s);
+  if(sel){const[x,y]=px(sel);g.strokeStyle=C.text;g.lineWidth=2;g.beginPath();g.arc(x,y,R2+3,0,7);g.stroke();tag(sel)}
+}
+
+/* ---------- panel ---------- */
+function panel(){
+  if(mode==='spat')return spatPanel();
+  const ok=sites.filter(s=>now.dist[s.i]>=0).length;
+  $('#cov').textContent=(ok/sites.length*100).toFixed(1)+'%';
+  $('#covt').textContent=ok+' of '+sites.length+' radio sites have a known path to the core';
+  const box=$('#info');
+  if(!sel){box.innerHTML='<h3>Nothing selected</h3><p>Select a point on the map, or start with this router.</p><button type="button" class="btn" data-go="AGG-05">Select AGG-05</button>';return}
+  let h='<h3>'+sel.id+'</h3><p>'+TYPE[sel.t]+'</p>';
+  if(sel===failed){
+    const lost=sites.filter(s=>base.dist[s.i]>=0&&now.dist[s.i]<0).length;
+    const moved=sites.filter(s=>now.dist[s.i]>=0&&trail(s,base).some(p=>p[0]===failed)).length;
+    h+='<p class="path">Out of service. '+(lost?'<span class="out">'+lost+(lost===1?' site loses':' sites lose')+' the path to the core.</span>':'<span class="ok">No radio site loses its path.</span>')+(moved?' <span class="ok">'+moved+(moved===1?' site switches':' sites switch')+' to another route.</span>':'')+'</p>';
+  }else{
+    const p=trail(sel,now);
+    h+=p.length?(p.length>1?'<ol class="path">'+p.map(([n,l])=>'<li style="--c:var(--n-'+n.t+')">'+n.id+(l&&l.r?' <small>restored link</small>':'')+'</li>').join('')+'</ol>':'<p class="path">Part of the core ring.</p>'):'<p class="path out">No known path to the core.</p>';
+  }
+  h+='<button type="button" class="btn" data-fail>'+(sel===failed?'Put back in service':'Take out of service')+'</button>'+(sel.t==='ran'?' <button type="button" class="btn" data-open="1">Open site</button>':'');
+  box.innerHTML=h;
+}
+$('#info').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){pick(by[b.dataset.go],1.6)}else if(b.dataset.open){one=sel;tab('site');$('#t-site').focus({preventScroll:true});return}else{failed=sel===failed?null:sel;recalc()}const t=$('#info button');if(t)t.focus({preventScroll:true})});
+function pick(n,z){sel=n;panel();if(z)focus(n,z);else draw()}
+const hit=(x,y,m)=>{let b=null,d=m;for(const n of mode==='spat'?sites:N){const[a,c]=px(n),q=Math.hypot(a-x,c-y)-rad(n);if(q<d){d=q;b=n}}return b};
+let p0=null,moved=false;
+cv.addEventListener('pointerdown',e=>{p0=[e.offsetX,e.offsetY,ox,oy];moved=false;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!p0){cv.classList.toggle('hit',!!hit(e.offsetX,e.offsetY,6));return}const dx=e.offsetX-p0[0],dy=e.offsetY-p0[1];if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;cv.classList.add('drag');ox=p0[2]+dx;oy=p0[3]+dy;clamp();draw()});
+cv.addEventListener('pointerup',e=>{if(p0&&!moved){const n=hit(e.offsetX,e.offsetY,e.pointerType==='touch'?18:9);if(n||mode!=='spat'){sel=n;panel();draw()}}p0=null;cv.classList.remove('drag')});
+cv.addEventListener('pointercancel',()=>{p0=null;cv.classList.remove('drag')});
+cv.addEventListener('dblclick',e=>zoom(1.8,e.offsetX,e.offsetY));
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.004),e.offsetX,e.offsetY)},{passive:false});
+$('#zin').onclick=()=>zoom(1.6);$('#zout').onclick=()=>zoom(1/1.6);$('#zfit').onclick=()=>{k=1;clamp();draw()};
+$('#rest').onchange=e=>{useRest=e.target.checked;recalc()};
+$('#ids').innerHTML=N.map(n=>'<option value="'+n.id+'">').join('');
+$('#q').addEventListener('input',e=>{const n=by[e.target.value.trim().toUpperCase()];if(n&&(mode!=='spat'||n.t==='ran'))pick(n,n.t==='ran'?4:2)});
+
+/* ---------- checks ---------- */
+let cur=0;
+function checks(){
+  $('#ck').innerHTML=CHECKS.map((c,i)=>'<button type="button" aria-pressed="'+(i===cur)+'" data-i="'+i+'"><b>'+c.r.length+'</b><span>'+c.n+'</span></button>').join('');
+  const c=CHECKS[cur],x=k=>c.k===k?' class="x"':'';
+  $('#why').textContent=c.w+' Found among '+cells.length+' cells.';
+  $('#rows').innerHTML=c.r.slice(0,8).map(r=>'<tr><td>'+r.s.id+'</td><td>'+r.name+'</td><td>'+r.b+'</td><td'+x('pci')+'>'+(r.pci==null?'empty':r.pci)+'</td><td'+x('bw')+'>'+r.bw+'</td><td'+x('h')+'>'+r.h+' m</td><td><button type="button" data-s="'+r.s.id+'" aria-label="Show '+r.s.id+' on the map">Show on map</button></td></tr>').join('');
+}
+$('#ck').onclick=e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;checks();$('#ck').children[cur].focus()}};
+$('#rows').onclick=e=>{const b=e.target.closest('button');if(b){tab('map');$('#t-map').focus({preventScroll:true});pick(by[b.dataset.s],4)}};
+const TABS=['map','spat','site','dash','inv','chk'];let tabNow='map';
+function tab(v){tabNow=v;for(const t of TABS){const on=t===v;$('#t-'+t).setAttribute('aria-selected',on);$('#t-'+t).tabIndex=on?0:-1;if(t!=='spat')$('#v-'+t).hidden=!on&&!(t==='map'&&v==='spat')}mode=v==='spat'?'spat':'topo';for(const x of['side','lg']){$('#'+x+'-topo').hidden=mode==='spat';$('#'+x+'-spat').hidden=mode!=='spat'}const tb=$('.tabs'),bt=$('#t-'+v);tb.scrollLeft=bt.offsetLeft-tb.offsetLeft-(tb.clientWidth-bt.offsetWidth)/2;({map:()=>{panel();size()},spat,dash,site:siteView,inv,chk:checks})[v]()}
+TABS.forEach(t=>$('#t-'+t).onclick=()=>tab(t));
+$('.tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const v=TABS[(TABS.indexOf(tabNow)+d+TABS.length)%TABS.length];tab(v);$('#t-'+v).focus()}};
+const area=i=>'Area '+(i+1),num=n=>n.toLocaleString('en-US'),pct=v=>(Math.floor(v*1000)/10).toFixed(1)+'%';
+
+/* ---------- dashboard ---------- */
+function dash(){
+  const ok=sites.filter(s=>now.dist[s.i]>=0).length,per=cores.map((c,i)=>sites.filter(s=>s.area===i).length),mx=Math.max(...per);
+  const K=[[sites.length,'Radio sites'],[cells.filter(c=>c.b[0]==='L').length,'4G cells'],[cells.filter(c=>c.b[0]==='N').length,'5G cells'],[cnt.core+cnt.agg+cnt.acc,'Routers'],[cnt.mw,'Microwave'],[L.length,'Links']];
+  const Q=[['Path to core known',ok/sites.length],...CHECKS.map((c,i)=>[['PCI unique at site','PCI filled in','Bandwidth valid','Height filled in'][i],1-c.r.length/cells.length,i])];
+  $('#v-dash').innerHTML='<div class="kpi">'+K.map(k=>'<div><b>'+num(k[0])+'</b><span>'+k[1]+'</span></div>').join('')+'</div><div class="two"><div class="pane"><h3>Radio sites per area</h3>'+
+   per.map((n,i)=>'<button type="button" class="hb" data-a="'+i+'"><span>'+area(i)+'</span><i style="--w:'+n/mx*100+'%"></i><b>'+n+'</b></button>').join('')+'<p class="hint">Select an area to list its sites.</p></div><div class="pane" style="--lw:140px"><h3>Data quality</h3>'+
+   Q.map(q=>'<button type="button" class="hb" data-c="'+(q[2]==null?'':q[2])+'"><span>'+q[0]+'</span><em><i style="--w:'+q[1]*100+'%"></i></em><b>'+pct(q[1])+'</b></button>').join('')+'<p class="hint">Select a line to see the records behind it.</p></div></div>';
+}
+$('#v-dash').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a){$('#ia').value=b.dataset.a;$('#it').value='ran';$('#iq').value='';lim=10;tab('inv');$('#t-inv').focus({preventScroll:true})}
+  else if(b.dataset.c){cur=+b.dataset.c;tab('chk');$('#t-chk').focus({preventScroll:true})}else{tab('map');$('#t-map').focus({preventScroll:true})}};
+
+/* ---------- site detail ---------- */
+let one=sites.find(s=>cells.filter(c=>c.s===s).length===6&&trail(s,reach(null)).length>3)||sites[0];
+$('#ss').innerHTML=sites.map(s=>'<option>'+s.id+'</option>').join('');
+const bad=c=>({pci:CHECKS[0].r.includes(c)||c.pci==null,bw:CHECKS[2].r.includes(c),h:!c.h});
+for(const s of sites){const m=cells.filter(c=>c.s===s);s.five=m.some(c=>c.b[0]==='N');s.h=Math.max(...m.map(c=>c.h));s.bad=[0,1,2].map(i=>m.some(c=>c.name.endsWith('-'+(i+1))&&Object.values(bad(c)).some(Boolean)));s.flag=s.bad.some(Boolean);const u=s.adj[0][0];s.mw=u.t==='mw'?Math.round((Math.atan2(u.x-s.x,s.y-u.y)*180/Math.PI+360)%360):null}
+let part=null;
+const gear=s=>{const n=s.five?6:3,dir=[0,1,2].map(i=>(s.az+i*120)%360+'°').join(', '),mw=s.mw!=null;return[
+ ['antenna',3,'antennas','Three panel antennas '+s.h+' m above the ground, facing '+dir+'.'],
+ ['radio',n,'radio units',(s.five?'One 4G and one 5G unit':'One 4G unit')+' behind each antenna. They turn data into radio signals.'],
+ ...(mw?[['dish',1,'microwave antenna','Carries the traffic of this site by radio towards '+s.adj[0][0].id+'.']]:[]),
+ ['bbu',1,'baseband unit','Runs all '+n+' cells of this site.'],
+ ['transport',1,mw?'microwave indoor unit':'fibre unit',mw?'Connects the baseband unit to the microwave antenna.':'Connects the baseband unit to '+s.adj[0][0].id+' over buried fibre.'],
+ ['power',4,'power modules','Turn mains power into the supply the equipment needs.'],
+ ['battery',8,'batteries','Keep the site running when mains power fails.']]};
+function note(){const q=gear(one).find(x=>x[0]===part),e=$('#eqn');if(e){e.textContent=q?q[3]:'Select a part here or in the picture.';document.querySelectorAll('#eqb button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===part))}}
+function choose(k,move){part=k;if(v3){v3.pick(k);if(move&&k)v3.go(k==='antenna'||k==='radio'?'tower':k==='dish'?'site':'shelter')}note();if(mode==='spat')spatPanel(true)}
+let v3=null,load3=null;const dark=matchMedia('not all');
+async function stage(host,s){
+  if(!v3){host.innerHTML='<p>Now loading...</p>';
+    try{load3=load3||import('./site3d.js').then(m=>{v3=m.create(k=>choose(k));v3.theme(dark.matches)});await load3}
+    catch(err){host.innerHTML=fan2d(s);return}
+    if(!host.isConnected||host.offsetParent===null||one!==s)return}
+  if(v3.id!==s.id){v3.id=s.id;v3.show(s)}v3.mount(host);v3.pick(part);
+}
+dark.addEventListener('change',()=>v3&&v3.theme(dark.matches));
+function fan2d(s){const five=s.five;
+  const xy=(a,r)=>[165+r*Math.sin(a*Math.PI/180),165-r*Math.cos(a*Math.PI/180)].map(v=>v.toFixed(1)).join(' ');
+  const fan=(a,r,o)=>'<path d="M165 165L'+xy(a-32,r)+'A'+r+' '+r+' 0 0 1 '+xy(a+32,r)+'Z" fill="var(--n-ran)" fill-opacity="'+o+'" stroke="var(--tile)" stroke-width="2"/>';
+  let g2='<circle cx="165" cy="165" r="118" fill="none" stroke="var(--line)"/><text x="165" y="16" text-anchor="middle">N</text><path d="M165 22v18" stroke="var(--muted)"/>';
+  for(let i=0;i<3;i++){const a=(s.az+i*120)%360;g2+=fan(a,118,.28)+(five?fan(a,76,.6):'');const[x,y]=xy(a,138).split(' ');g2+='<text x="'+x+'" y="'+(+y+4)+'" text-anchor="middle">'+a+'°</text>'}
+  g2+='<circle cx="165" cy="165" r="9" fill="var(--text)" stroke="var(--tile)" stroke-width="2"/>';
+  return'<svg viewBox="0 0 330 330" role="img" aria-label="Antenna directions of '+s.id+' seen from above">'+g2+'</svg>';
+}
+/* ---------- site map ---------- */
+function spat(){if(!sel||sel.t!=='ran')sel=one;part=null;if(v3)v3.go('site');panel();size();if(k<2.4)focus(sel,2.4)}
+function spatPanel(same){one=sel;const s=one,q=gear(s).find(x=>x[0]===part);$('#sph').textContent=s.id;
+  $('#spp').textContent=q?q[1]+' '+q[2]+'. '+q[3]:area(s.area)+' · '+(s.five?'4G and 5G':'4G')+' · antennas at '+s.h+' m'+(s.flag?' · has flagged data':'');if(!same)stage($('#st-spat'),s)}
+$('#spo').onclick=()=>{tab('site');$('#t-site').focus({preventScroll:true})};$('#spt').oninput=draw;$('#spb').onchange=draw;
+function siteView(){
+  const s=one,mine=cells.filter(c=>c.s===s),p=trail(s,now);$('#ss').value=s.id;
+  const E=gear(s);
+  $('#sd').innerHTML='<div><div class="stage" id="st-site"></div><p class="hint">Drag to turn the site. Select a part to see what it does. Positions are schematic.</p></div>'+
+   '<div class="pane"><h3>Equipment</h3><div class="eqb" id="eqb">'+E.map(q=>'<button type="button" data-k="'+q[0]+'" aria-pressed="'+(q[0]===part)+'"><b>'+q[1]+'</b>'+q[2]+'</button>').join('')+'</div><p class="eqn" id="eqn" aria-live="polite"></p><h3>Path to the core</h3>'+
+   (p.length?'<ol class="hop">'+p.map(([n,l])=>'<li style="--c:var(--n-'+n.t+')">'+n.id+(l&&l.r?' (restored link)':'')+'</li>').join('')+'</ol>':'<p class="info out" style="border:0;padding:0;min-height:0;margin-bottom:18px;color:var(--red)">No known path to the core right now.</p>')+
+   '<h3>Cells</h3><div class="tw" tabindex="0" role="region" aria-label="Cells of this site"><table style="min-width:480px"><thead><tr><th>Cell</th><th>Band</th><th>PCI</th><th>Bandwidth</th><th>Antenna height</th></tr></thead><tbody>'+
+   mine.map(c=>{const b=bad(c),x=k=>b[k]?' class="x"':'';return'<tr><td>'+c.name+'</td><td>'+c.b+'</td><td'+x('pci')+'>'+(c.pci==null?'empty':c.pci)+'</td><td'+x('bw')+'>'+c.bw+'</td><td'+x('h')+'>'+c.h+' m</td></tr>'}).join('')+'</tbody></table></div>'+(mine.some(c=>Object.values(bad(c)).some(Boolean))?'<p class="hint">Red values were flagged by the data checks.</p>':'')+'</div>';
+  note();stage($('#st-site'),s);
+}
+$('#sd').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)choose(part===b.dataset.k?null:b.dataset.k,true)});
+const step=d=>{one=sites[(sites.indexOf(one)+d+sites.length)%sites.length];siteView()};
+$('#ss').onchange=e=>{one=by[e.target.value];siteView()};$('#sp').onclick=()=>step(-1);$('#sn').onclick=()=>step(1);
+$('#sm').onclick=()=>{tab('map');$('#t-map').focus({preventScroll:true});pick(one,4)};
+
+/* ---------- inventory ---------- */
+let lim=10;
+$('#it').innerHTML='<option value="">All types</option>'+Object.keys(TYPE).map(t=>'<option value="'+t+'">'+TYPE[t]+'</option>').join('');
+$('#ia').innerHTML='<option value="">All areas</option>'+cores.map((c,i)=>'<option value="'+i+'">'+area(i)+'</option>').join('');
+const found=()=>{const w=$('#iq').value.trim().toUpperCase(),t=$('#it').value,a=$('#ia').value;return N.filter(n=>(!w||n.id.includes(w))&&(!t||n.t===t)&&(a===''||n.area===+a))};
+const row=n=>{const u=now.up[n.i];return[n.id,TYPE[n.t],n.vendor,area(n.area),u?u[0].id:n.t==='core'?'Core ring':'None',now.dist[n.i]<0?'No path':now.dist[n.i]]};
+function inv(){const f=found();$('#irows').innerHTML=f.slice(0,lim).map(n=>'<tr>'+row(n).map(v=>'<td>'+v+'</td>').join('')+'<td><button type="button" data-n="'+n.id+'" aria-label="Open '+n.id+'">'+(n.t==='ran'?'Open site':'Show on map')+'</button></td></tr>').join('');
+  $('#icount').textContent=f.length?'Showing '+Math.min(lim,f.length)+' of '+f.length+' elements':'Nothing matches. Try a shorter ID or another area.';$('#imore').hidden=f.length<=lim}
+for(const q2 of['#iq','#it','#ia'])$(q2).addEventListener('input',()=>{lim=10;inv()});
+$('#imore').onclick=()=>{lim+=10;inv()};
+$('#irows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=by[b.dataset.n];if(n.t==='ran'){one=n;tab('site');$('#t-site').focus({preventScroll:true})}else{tab('map');$('#t-map').focus({preventScroll:true});pick(n,2)}};
+$('#icsv').onclick=()=>{const t=[['ID','Type','Vendor','Area','Connected to','Hops to core'],...found().map(row)].map(x=>x.join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='ranscape-demo-inventory.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#tryfail').onclick=()=>{tab('map');failed=null;sel=null;k=1;clamp();recalc();const g=document.querySelector('[data-go]');if(g)g.click();const x=document.querySelector('[data-fail]');if(x)x.click()};
+$('#trychk').onclick=()=>tab('chk');
+$('#tryrest').onclick=()=>{tab('map');failed=null;sel=null;k=1;clamp();useRest=false;$('#rest').checked=false;recalc()};
+
+/* ---------- turning sphere of nodes and links ---------- */
+const gc=$('#scape'),q=gc.getContext('2d'),NX=13,NZ=10;
+const MAST=[[2,2,0],[6,1,1],[10,3,2],[4,5,1],[8,6,0],[11,8,1],[2,8,2],[6,8,0]],ML=[[0,1],[1,2],[0,3],[3,4],[1,4],[2,4],[4,5],[3,6],[6,7],[7,4],[7,5]],GC=['#0071e3','#1f9d4d','#f56300'];
+let gw=0,gh=0;const gsize=()=>{const d=Math.min(2,devicePixelRatio||1);gw=gc.clientWidth;gh=gc.clientHeight;gc.width=gw*d;gc.height=gh*d;q.setTransform(d,0,0,d,0,0)};
+function scape(t){
+  const T=t*.0003,hy=(x,z)=>Math.sin(x*.62+T)*.5+Math.cos(z*.75-T*.8)*.42+Math.sin((x+z)*.4+T*.6)*.4;
+  const pt=(x,z,up)=>{const d=z/(NZ-1),m=.6+.4*d;return[gw/2+(x-(NX-1)/2)/(NX-1)*gw*.95*m,gh*(.36+.5*d*(.7+.3*d))-(hy(x,z)*gh*.052+(up||0)*gh*.17)*m,m]};
+  q.clearRect(0,0,gw,gh);q.strokeStyle='#1d1d1f';q.lineWidth=1;
+  for(let z=0;z<NZ;z++){q.globalAlpha=.1+.16*z/NZ;q.beginPath();for(let x=0;x<NX;x++){const p=pt(x,z);x?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1])}q.stroke()}
+  q.globalAlpha=.15;for(let x=0;x<NX;x++){q.beginPath();for(let z=0;z<NZ;z++){const p=pt(x,z);z?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1])}q.stroke()}
+  const top=MAST.map(m=>pt(m[0],m[1],1));q.globalAlpha=.75;q.lineWidth=gw*.005;
+  ML.forEach(([i,j])=>{q.beginPath();q.moveTo(top[i][0],top[i][1]);q.lineTo(top[j][0],top[j][1]);q.stroke()});
+  q.globalAlpha=1;MAST.map((m,i)=>[m,top[i]]).sort((a,b)=>a[0][1]-b[0][1]).forEach(([m,p])=>{const g=pt(m[0],m[1]);q.strokeStyle='#86868b';q.lineWidth=gw*.004;q.beginPath();q.moveTo(g[0],g[1]);q.lineTo(p[0],p[1]);q.stroke();q.fillStyle=GC[m[2]];q.beginPath();q.arc(p[0],p[1],gw*.026*p[2],0,7);q.fill()});
+}
+let vis=true,run=false;const tick=t=>{if(!vis){run=false;return}scape(t);requestAnimationFrame(tick)};
+gsize();scape(0);
+if(!still&&'IntersectionObserver'in window)new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;if(vis&&!run){run=true;requestAnimationFrame(tick)}}).observe(gc);
+
+colors();base=now=reach(null);checks();panel();size();
+{const t=new URLSearchParams(location.search).get('tab');if(TABS.includes(t))tab(t)}
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;gsize();scape(performance.now());if(!$('#v-map').hidden)size()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();draw()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>
