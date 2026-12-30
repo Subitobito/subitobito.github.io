@@ -38,19 +38,26 @@ h2{font-size:clamp(36px,4.6vw,56px);line-height:1.07;letter-spacing:-.03em;font-
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--blue);color:#0066cc;text-decoration:none;font-size:16px}
 .btn:hover{background:var(--blue);color:#fff}.btn.main{background:var(--blue);color:#fff}.btn.main:hover{background:#0077ed}
 .art{position:relative;flex:1;min-height:0}.art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.cap{position:relative;z-index:2;min-height:62px;padding:0 24px 24px;font-size:16px;color:var(--muted);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.cap{position:relative;z-index:2;min-height:54px;padding:4px 24px 14px;font-size:16px;color:var(--muted);display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .cap b{color:var(--text);font-weight:600}
 .dark{background:#000;color:#f5f5f7}.dark .cap{color:#a1a1a6}.dark .cap b{color:#f5f5f7}.dark .cap .r{color:#ff6961}.dark .cap .g{color:#30d158}
 .sea{background:#e3ecf1}
 #spat .art{position:absolute;inset:0}#spat .tx{background:linear-gradient(#e3ecf1 72%,rgba(227,236,241,0));padding-bottom:44px}#spat .cap{margin-top:auto}#spat .cap span{background:#fff;border-radius:999px;padding:9px 18px}
+/* four figures under every picture */
+.fx{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);width:min(1000px,calc(100% - 48px));margin:0 auto 26px;padding:16px 0 0;border-top:1px solid var(--line)}
+.fx div{display:flex;flex-direction:column-reverse;padding:0 10px}.fx div+div{border-left:1px solid var(--line)}
+.fx dd{margin:0;font-size:clamp(22px,2.5vw,32px);line-height:1.15;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}.fx dt{font-size:14px;line-height:1.3;color:var(--muted);margin-top:3px}
+.dark .fx,.dark .fx div+div{border-color:#3a3a3c}.dark .fx dt{color:#a1a1a6}
+#spat .fx{background:rgba(255,255,255,.97);border:0;border-radius:18px;padding:14px 0}
+.nb{white-space:nowrap}
 /* inventory examples */
 .ex{position:relative;z-index:2;display:flex;justify-content:center;gap:8px;margin-top:18px;flex-wrap:wrap}.ex button{border:1px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 16px;font-size:15px;cursor:pointer}.ex [aria-pressed=true]{border-color:var(--blue);color:#0066cc;box-shadow:inset 0 0 0 1px var(--blue)}
-#a-inv>*{transition:opacity .5s}#a-inv>.off{opacity:0;pointer-events:none}#a-inv>div{position:absolute;inset:0}
+.a3>*{transition:opacity .5s}.a3>.off{opacity:0;pointer-events:none}.a3>div{position:absolute;inset:0}
 /* 3D site */
-#a-inv div>p{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.a3 div>p{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
 .s3{position:absolute;inset:0}.s3 canvas{cursor:grab;touch-action:pan-y}.s3-v,.s3-b{display:none!important}
 .s3-l{position:absolute;inset:0;pointer-events:none;overflow:hidden}.s3-l span{position:absolute;left:0;top:0;font-size:14px;font-weight:600;line-height:1;padding:7px 11px;border-radius:9px;background:#fff;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18);transition:opacity .25s}
-.s3-l span:not(.on){visibility:hidden}.s3-l span.on{background:var(--blue);color:#fff}
+#a-inv .s3-l span:not(.on){visibility:hidden}.s3-l span.on{background:var(--blue);color:#fff}
 /* command line */
 #a-conf{display:grid;place-items:center;padding:20px 28px}
 .cli{width:min(100%,820px);height:min(100%,470px);border-radius:14px;background:#1d1d1f;color:#f5f5f7;overflow:hidden;text-align:left;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(0,0,0,.18)}
@@ -66,27 +73,30 @@ footer{border-top:1px solid var(--line);margin:0 24px;padding:20px 0 32px;font-s
 .tabs [role=tab]{position:relative;overflow:hidden;flex:none;border:0;background:none;border-radius:999px;min-height:38px;padding:0 18px;font-size:15px;font-weight:600;color:#515154;cursor:pointer;white-space:nowrap}
 .tabs [aria-selected=true]{background:#fff;color:var(--text)}.tabs [aria-selected=true]::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p,0)*100%);background:var(--blue)}
 .tabs .quiet{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
-.embed .pn{display:none;height:700px;min-height:0;margin:0}.embed .pn.on{display:flex}
+.embed .pn{display:none;height:760px;min-height:0;margin:0}.embed .pn.on{display:flex}
 .embed .tx{padding-top:38px}.embed .pn h2{font-size:clamp(32px,4vw,48px)}.embed .pn .tx p{font-size:clamp(17px,1.7vw,21px)}
-@media (max-width:760px){.pn{height:620px;min-height:0}.tx{padding:44px 20px 0}.head nav a:not(:last-child){display:none}.head div{padding:0 16px}
- #a-conf{padding:16px}.ex{gap:6px;margin-top:14px}.ex button{padding:0 11px;font-size:14px}.cli pre{font-size:12px;padding:14px}.cap{padding:0 16px 18px;font-size:15px}.embed .pn{height:560px}.embed .tabs{padding:10px;gap:4px}.tabs>div{margin:0}.tabs [role=tab]{padding:0 14px}}
+@media (max-width:760px){.pn{height:720px;min-height:0}.tx{padding:44px 20px 0}.head nav a:not(:last-child){display:none}.head div{padding:0 16px}
+ #a-conf{padding:16px}.ex{gap:6px;margin-top:14px}.ex button{padding:0 11px;font-size:14px}.cli pre{font-size:12px;padding:14px}.cap{padding:0 16px 18px;font-size:15px}.embed .pn{height:660px}.embed .tabs{padding:10px;gap:4px}.tabs>div{margin:0}.tabs [role=tab]{padding:0 14px}}
+@media (max-width:760px){.fx{grid-template-columns:1fr 1fr;gap:12px 0;width:calc(100% - 32px);margin-bottom:18px;padding-top:12px}.fx div:nth-child(3){border-left:0}.fx dd{font-size:22px}.fx dt{font-size:13px;margin-top:1px}.one .s3-l span:not(.on){visibility:hidden}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
 </head>
 <body>
-<header class="head"><div><a href="../"><b>Subiyanto <span>Portfolio</span></b></a><nav aria-label="Modules"><a href="#topo">Topology</a><a href="#spat">Site map</a><a href="#inv">Inventory</a><a href="#conf">Configuration</a><button type="button" class="quiet" data-pause>Pause motion</button></nav></div></header>
+<header class="head"><div><a href="../"><b>Subiyanto <span>Portfolio</span></b></a><nav aria-label="Modules"><a href="#site">Site detail</a><a href="#topo">Topology</a><a href="#spat">Site map</a><a href="#inv">Inventory</a><a href="#conf">Configuration</a><a href="#dash">Dashboard</a><button type="button" class="quiet" data-pause>Pause motion</button></nav></div></header>
 <main class="demo">
   <div class="tabs"><div role="tablist" aria-label="Modules"></div><button type="button" class="quiet" data-pause aria-label="Pause motion"></button></div>
-  <section class="pn on" id="dash"><div class="tx"><h1 class="full">RANscape</h1><h2 class="part" hidden>Dashboard</h2><p class="full">RAN topology, inventory and configuration in one place</p><p class="part" hidden>See how far the network reaches.</p>
+  <section class="pn on" id="site"><div class="tx"><h1 class="full">RANscape</h1><h2 class="part" hidden>Site detail</h2><p class="full">RAN topology, inventory and configuration in one place</p><p class="part" hidden>Look inside a radio site, from the antennas to the batteries.</p>
     <div class="go"><a class="btn main" href="#topo">Take a look</a><a class="btn" href="demo.html">Try the full demo</a></div></div>
-    <div class="art"><canvas role="img" aria-label="Coverage of an invented network spreading from its core sites"></canvas></div><p class="cap"></p></section>
+    <div class="art a3" id="a-site"><div><p>Now loading...</p></div></div><p class="cap"></p><dl class="fx"></dl></section>
   <section class="pn dark" id="topo"><div class="tx"><h2>Topology</h2><p>A router fails. Traffic finds another way.</p></div>
-    <div class="art"><canvas role="img" aria-label="Network links with traffic moving to the core. One router after another fails and the traffic takes another route"></canvas></div><p class="cap"></p></section>
+    <div class="art"><canvas role="img" aria-label="Network links with traffic moving to the core. One router after another fails and the traffic takes another route"></canvas></div><p class="cap"></p><dl class="fx"></dl></section>
   <section class="pn sea" id="spat"><div class="tx"><h2>Site map</h2><p>Drop a pin. See the nearest sites and where they point.</p></div>
-    <div class="art"><canvas role="img" aria-label="Map with antenna directions. A pin drops and lines connect it to the five nearest sites"></canvas></div><p class="cap"></p></section>
-  <section class="pn" id="inv"><div class="tx"><h2>Inventory</h2><p>Every piece of equipment, in its place.</p><div class="ex" role="group" aria-label="Examples"></div></div><div class="art" id="a-inv"><canvas class="off" role="img" aria-label="Two devices with the link between their ports"></canvas><div><p>Now loading...</p></div></div><p class="cap"></p></section>
-  <section class="pn" id="conf"><div class="tx"><h2>Configuration</h2><p>Checks that point to the exact cell.</p></div><div class="art" id="a-conf"><div class="cli" role="img" aria-label="Command line that checks cell settings and marks the ones that look wrong"><div><i></i><i></i><i></i><span>Configuration checks</span></div><pre></pre></div></div><p class="cap"></p></section>
+    <div class="art"><canvas role="img" aria-label="Map with antenna directions. A pin drops and lines connect it to the five nearest sites"></canvas></div><p class="cap"></p><dl class="fx"></dl></section>
+  <section class="pn" id="inv"><div class="tx"><h2>Inventory</h2><p>Every piece of equipment, in its place.</p><div class="ex" role="group" aria-label="Examples"></div></div><div class="art a3" id="a-inv"><canvas class="off" role="img" aria-label="Two devices with the link between their ports"></canvas><div><p>Now loading...</p></div></div><p class="cap"></p><dl class="fx"></dl></section>
+  <section class="pn" id="conf"><div class="tx"><h2>Configuration</h2><p>Checks that point to the exact cell.</p></div><div class="art" id="a-conf"><div class="cli" role="img" aria-label="Command line that checks cell settings and marks the ones that look wrong"><div><i></i><i></i><i></i><span>Configuration checks</span></div><pre></pre></div></div><p class="cap"></p><dl class="fx"></dl></section>
+  <section class="pn" id="dash"><div class="tx"><h2>Dashboard</h2><p>See how far the network reaches.</p></div>
+    <div class="art"><canvas role="img" aria-label="Coverage of an invented network spreading from its core sites"></canvas></div><p class="cap"></p><dl class="fx"></dl></section>
 </main>
 <section class="end"><h2>Want to try it yourself?</h2><div class="go"><a class="btn main" href="demo.html">Open the full demo</a><a class="btn" href="mailto:subitobito@gmail.com?subject=RANscape">Email me</a></div></section>
 <footer>© 2026 Subiyanto. A personal demo with invented data. It contains no operator, vendor or employer data.</footer>
@@ -101,8 +111,8 @@ const BX=[1e9,1e9,-1e9,-1e9];for(const n of N){BX[0]=Math.min(BX[0],n.x-22);BX[1
 const MX=(BX[0]+BX[2])/2,MY=(BX[1]+BX[3])/2,GRIP={core:46,agg:40,acc:28,mw:28,ran:24};
 /* a canvas that keeps its size and hands over a map view: centre and scale */
 function sheet(id){
-  const cv=$('#'+id+' canvas'),g=cv.getContext('2d'),s={g,W:0,H:0,cap:$('#'+id+' .cap'),said:'',
-    size(){const d=Math.min(2,devicePixelRatio||1);s.W=cv.clientWidth;s.H=cv.clientHeight;cv.width=s.W*d;cv.height=s.H*d;g.setTransform(d,0,0,d,0,0)},
+  const cv=$('#'+id+' .art>canvas'),g=cv&&cv.getContext('2d'),s={g,W:0,H:0,cap:$('#'+id+' .cap'),said:'',
+    size(){if(!cv)return;const d=Math.min(2,devicePixelRatio||1);s.W=cv.clientWidth;s.H=cv.clientHeight;cv.width=s.W*d;cv.height=s.H*d;g.setTransform(d,0,0,d,0,0)},
     fit:()=>Math.min((s.W-32)/(BX[2]-BX[0]),(s.H-24)/(BX[3]-BX[1])),
     cam(x,y,k){s.k=k;s.at=n=>[s.W/2+(n.x-x)*k,s.H*(s.mid||.5)+(n.y-y)*k]},
     say(h){if(h!==s.said)s.cap.innerHTML=s.said=h}};
@@ -194,15 +204,33 @@ const spat=(()=>{
   }};
 })();
 
+/* ---------- one 3D site, shown in whichever panel needs it ---------- */
+const ONE=by['SITE-0001'],UP=ONE.adj[0][0];
+const three=(()=>{
+  let v=null,ask=false,bad=false,at=null,view='',want=null;
+  const use=(host,w,k)=>{want=[host,w,k];
+    if(!ask){ask=true;import('./site3d.js').then(m=>{v=m.create(()=>{});v.show({id:ONE.id,h:ONE.cells[0].h||32,az:ONE.az,five:true,bad:[false,false,false],mw:(Math.atan2(UP.x-ONE.x,ONE.y-UP.y)*180/Math.PI+360)%360});use(...want)}).catch(()=>{bad=true;use(...want)})}
+    if(bad&&at!==host){at=host;host.innerHTML='<p>The 3D picture could not load.</p>'}
+    if(!v)return;if(at!==host){at=host;view='';v.mount(host)}if(w!==view){view=w;v.go(w)}v.pick(k)};
+  return{use,here:h=>at===h};
+})();
+
+/* ---------- site detail: a camera tour of one site ---------- */
+const site=(()=>{
+  const s=sheet('site'),host=$('#a-site>div'),STEP=2.8,path=[];for(let x=ONE,seen=new Set();x;){path.push(x.id);seen.add(x);if(x.t==='core')break;const o=['ran','mw','acc','agg','core'],n=x.adj.map(a=>a[0]).filter(n=>!seen.has(n)&&n.t!=='ran').sort((a,b)=>o.indexOf(b.t)-o.indexOf(a.t))[0];x=n}
+  const S=[['site',null,'<b>'+ONE.id+'</b> &nbsp; 4G and 5G, '+ONE.cells.length+' cells'],['tower','antenna','<b>3 antennas</b>, '+ONE.cells[0].h+' m above the ground'],['tower','radio','<b>6 radio units</b>, one 4G and one 5G behind each antenna'],['site','dish','<b>Microwave link</b> to '+UP.id],['shelter','bbu','<b>1 baseband unit</b> runs all '+ONE.cells.length+' cells'],['shelter','battery','<b>8 batteries</b> keep it on when the power fails'],['site',null,'Path to the core: <b>'+path.map(p=>'<span class="nb">'+p+'</span>').join(' › ')+'</b>']];
+  let cur=-1;
+  return{len:S.length*STEP,rest:0,s,hops:path.length-1,draw(t){const n=Math.floor(t/STEP)%S.length;if(n!==cur||!three.here(host)){cur=n;host.classList.toggle('one',!!S[n][1]);three.use(host,S[n][0],S[n][1])}s.say('<span>'+S[n][2]+'</span>')}};
+})();
+
 /* ---------- inventory: a radio site in 3D, a router link, a microwave link ---------- */
 const inv=(()=>{
   const s=sheet('inv'),cv=$('#a-inv canvas'),host=$('#a-inv>div'),ex=$('#inv .ex'),five=cells.filter(c=>c.b[0]==='N').length,mw=N.filter(n=>n.t==='mw').length;
   const S=[['tower','antenna','Antennas',cells.length-five],['tower','radio','Radio units',cells.length],['site','dish','Microwave links',mw],['shelter','bbu','Baseband units',sites.length],['shelter','battery','Batteries',sites.length*8]],STEP=2.4;
   const EX=[['RAN site',S.length*STEP],['Router link',8],['Microwave link',8]],LEN=EX.reduce((a,e)=>a+e[1],0),from=i=>EX.slice(0,i).reduce((a,e)=>a+e[1],0);
   const rl=L.find(l=>l.a.t==='core'&&l.b.t==='agg'),ml=L.find(l=>l.a.t==='mw'&&l.b.t==='mw')||L.find(l=>l.b.t==='mw');
-  let v=null,cur=-1,part=-1,ask=false,view='';
+  let cur=-1,part=-1;
   EX.forEach(([n],i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{auto=false;api.t=from(i);api.draw(still?from(i)+EX[i][1]*.7:api.t)};ex.append(b)});
-  const load=()=>{ask=true;import('./site3d.js').then(m=>{const n=sites.find(x=>x.adj.length&&x.adj[0][0].t==='mw'),u=n.adj[0][0];v=m.create(()=>{});v.show({id:n.id,h:n.cells[0].h||32,az:n.az,five:true,bad:[false,false,false],mw:(Math.atan2(u.x-n.x,n.y-u.y)*180/Math.PI+360)%360});v.mount(host);part=-1;view='';if(still)api.draw(api.rest)}).catch(()=>{host.innerHTML='<p>The 3D picture could not load.</p>'})};
   /* drawing helpers: units are scaled so the picture fits, text keeps its size */
   let g,k,cx,cy;const X=x=>cx+x*k,Y=y=>cy+y*k;
   const poly=(p,f)=>{g.fillStyle=f;g.beginPath();p.forEach(([x,y])=>g.lineTo(X(x),Y(y)));g.closePath();g.fill()};
@@ -245,10 +273,10 @@ const inv=(()=>{
   }
   const lensH=p=>Math.sin(Math.PI*p)*18+8;
   const api={len:LEN,rest:from(2)+6,s,draw(t){
-    if(!ask)load();let u=t%LEN,i=0;while(u>=EX[i][1]){u-=EX[i][1];i++}
+    let u=t%LEN,i=0;while(u>=EX[i][1]){u-=EX[i][1];i++}
     if(i!==cur){cur=i;part=-1;host.classList.toggle('off',i>0);cv.classList.toggle('off',!i);[...ex.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
     if(i){links(i,u);s.say(i===1?'<span>Both ends, port to port. <b>'+num(L.filter(l=>l.a.t!=='mw'&&l.b.t!=='mw'&&l.b.t!=='ran').length)+'</b> router links</span>':'<span>Both radios and the path between them. <b>'+num(L.filter(l=>l.a.t==='mw'||l.b.t==='mw').length)+'</b> microwave links</span>');return}
-    const n=Math.min(S.length-1,Math.floor(u/STEP));if(n===part)return;part=n;const[w,p,name,c]=S[n];if(v){if(w!==view){view=w;v.go(w)}v.pick(p)}
+    const n=Math.min(S.length-1,Math.floor(u/STEP));if(n===part&&three.here(host))return;part=n;const[w,p,name,c]=S[n];three.use(host,w,p);
     s.say('<span><b>'+name+'</b> &nbsp; '+num(c)+' in the network</span>');
   }};
   return api;
@@ -274,8 +302,22 @@ const conf=(()=>{
   }};
 })();
 
+/* ---------- figures under the pictures, all counted from the invented network ---------- */
+{
+  const d=N.map(()=>false),q=[...cores];q.forEach(c=>{d[c.i]=true});for(let i=0;i<q.length;i++)for(const[n]of q[i].adj)if(!d[n.i]){d[n.i]=true;q.push(n)}
+  const pc=(a,b,f)=>(Math.floor(a/b*100*10**f+1e-6)/10**f).toFixed(f)+'%',on=n=>d[n.i]||!!(n.lease&&!n.lease.far),rt=N.filter(n=>/core|agg|acc/.test(n.t)),mwn=N.filter(n=>n.t==='mw').length,rest=L.filter(l=>l.r).length,bad=CHECKS.reduce((a,c)=>a+c.r.length,0),five=cells.filter(c=>c.b[0]==='N').length;
+  const good=pc(CHECKS.reduce((a,c)=>a+1-c.r.length/cells.length,0),CHECKS.length,2);
+  const F={site:[[ONE.cells.length,'cells, 4G and 5G'],[ONE.cells[0].h+' m','antenna height'],['1 Gbps','microwave link'],[site.hops,'hops to the core']],
+    topo:[[num(N.length),'network elements'],[num(L.length),'links'],[rest,'links restored from traces'],[pc(sites.filter(on).length,sites.length,1),'of sites reach the core']],
+    spat:[[num(sites.length),'radio sites'],[num(cells.length-five),'4G cells'],[num(five),'5G cells'],[pc(cells.filter(c=>c.on).length,cells.length,1),'of cells active']],
+    inv:[[num(cells.length-five),'antennas'],[num(cells.length),'radio units'],[rt.length,'routers'],[mwn,'microwave devices']],
+    conf:[[num(cells.length),'cells checked'],[CHECKS.length,'checks'],[bad,'findings to look at'],[good,'average score']],
+    dash:[[pc(N.filter(n=>n.adj.length||n.lease).length,N.length,2),'of elements connected'],[pc(rt.filter(n=>d[n.i]).length,rt.length,2),'of routers reach the core'],[pc(L.length-rest,L.length,2),'of links confirmed'],[good,'cell data quality']]};
+  for(const k in F)$('#'+k+' .fx').innerHTML=F[k].map(([v,t])=>'<div><dt>'+t+'</dt><dd>'+v+'</dd></div>').join('');
+}
+
 /* ---------- running: only what is on screen moves ---------- */
-const M=[['dash','Dashboard',dash],['topo','Topology',topo],['spat','Site map',spat],['inv','Inventory',inv],['conf','Configuration',conf]].map(([id,name,m])=>Object.assign(m,{id,name,el:$('#'+id),t:0,seen:false}));
+const M=[['site','Site detail',site],['topo','Topology',topo],['spat','Site map',spat],['inv','Inventory',inv],['conf','Configuration',conf],['dash','Dashboard',dash]].map(([id,name,m])=>Object.assign(m,{id,name,el:$('#'+id),t:0,seen:false}));
 let paused=false,cur=0,last=0,run=false;auto=embed&&!still;
 const tabs=[];
 function show(i,user){

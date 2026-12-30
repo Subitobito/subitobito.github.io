@@ -157,7 +157,7 @@ td button{border:0;background:none;color:var(--pink);font-weight:600;padding:6px
 .ivg{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}.ivg .stage{height:360px}.ivg tr.on td{background:#eef5fd}.ivg td:first-child,.ivg th:first-child{padding-left:8px}.ivg h3{font-size:16px;margin-top:12px}
 .stage.lk{background:var(--bg);display:grid;place-items:center;height:auto!important;padding:14px 6px}.stage.lk svg{max-width:none;height:auto}.stage.lk svg text.m{fill:var(--muted);font-weight:500}
 /* ?embed: only the demo, shown inside the main portfolio page */
-.embed body{background:var(--tile)}.embed .head,.embed footer,.embed main>section:not(#demo),.embed #demo h2,.embed #demo .sub{display:none}
+.embed body{background:var(--tile)}.embed .head,.embed footer,.embed main>section:not(#demo),.embed #demo h1,.embed #demo .sub{display:none}
 .embed #demo{padding:0}.embed #demo .wrap{max-width:none;padding:0}.embed .demo{margin:0;border-radius:0;box-shadow:none}
 
 .qs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
@@ -200,18 +200,18 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:13px;color
 <main>
 <section id="demo">
   <div class="wrap">
-    <h1 style="font-size:clamp(28px,3.6vw,40px);line-height:1.12;letter-spacing:-.02em;max-width:22ch">Break the network and see who loses service</h1>
-    <p class="sub">Select a router, take it out of service and watch the map. Or open a site in 3D and look inside its shelter. Everything runs in your browser.</p>
+    <h1 style="font-size:clamp(28px,3.6vw,40px);line-height:1.12;letter-spacing:-.02em;max-width:22ch">Open a site, or break the network</h1>
+    <p class="sub">Turn a site in 3D and look inside its shelter. Or take a router out of service and see who loses it. Everything runs in your browser.</p>
     <div class="demo tile">
       <div class="bar">
         <div class="tabs" role="tablist" aria-label="Demo views">
+          <button role="tab" id="t-site" aria-controls="v-site" aria-selected="false" tabindex="-1">Site detail</button>
           <button role="tab" id="t-map" aria-controls="v-map" aria-selected="true">Topology</button>
           <button role="tab" id="t-lay" aria-controls="v-lay" aria-selected="false" tabindex="-1">Layers</button>
           <button role="tab" id="t-spat" aria-controls="v-map" aria-selected="false" tabindex="-1">Site map</button>
-          <button role="tab" id="t-site" aria-controls="v-site" aria-selected="false" tabindex="-1">Site detail</button>
-          <button role="tab" id="t-dash" aria-controls="v-dash" aria-selected="false" tabindex="-1">Dashboard</button>
           <button role="tab" id="t-inv" aria-controls="v-inv" aria-selected="false" tabindex="-1">Inventory</button>
           <button role="tab" id="t-conf" aria-controls="v-conf" aria-selected="false" tabindex="-1">Configuration</button>
+          <button role="tab" id="t-dash" aria-controls="v-dash" aria-selected="false" tabindex="-1">Dashboard</button>
         </div>
         <p class="synth">Synthetic data, generated in your browser</p>
       </div>
@@ -510,7 +510,7 @@ function spread(){
 $('#sk').onclick=e=>{const b=e.target.closest('button');if(b){sk=b.dataset.k;spread();$('#sk [data-k='+sk+']').focus()}};
 $('#sbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;pv=[PAR.findIndex(p=>p[0]===sk),b.dataset.v];$('#pq').value=$('#pa').value=$('#pb').value=$('#ps').value='';pl=10;cp='par';conf();$('#pf button').focus({preventScroll:true})};
 const save=(name,rows)=>{const t=rows.map(x=>x.map(v=>/[",]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='ranscape-demo-'+name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-const TABS=['map','lay','spat','site','dash','inv','conf'];let tabNow='map';
+const TABS=['site','map','lay','spat','inv','conf','dash'];let tabNow='map';
 function tab(v){tabNow=v;for(const t of TABS){const on=t===v;$('#t-'+t).setAttribute('aria-selected',on);$('#t-'+t).tabIndex=on?0:-1;if(t!=='spat')$('#v-'+t).hidden=!on&&!(t==='map'&&v==='spat')}mode=v==='spat'?'spat':'topo';for(const x of['side','lg','sw']){$('#'+x+'-topo').hidden=mode==='spat';$('#'+x+'-spat').hidden=mode!=='spat'}const tb=$('.tabs'),bt=$('#t-'+v);tb.scrollLeft=bt.offsetLeft-tb.offsetLeft-(tb.clientWidth-bt.offsetWidth)/2;({map:()=>{panel();size()},lay,spat,dash,site:siteView,inv,conf})[v]()}
 TABS.forEach(t=>$('#t-'+t).onclick=()=>tab(t));
 $('.tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const v=TABS[(TABS.indexOf(tabNow)+d+TABS.length)%TABS.length];tab(v);$('#t-'+v).focus()}};
@@ -698,7 +698,7 @@ $('#trychk').onclick=()=>{cp='chk';tab('conf')};
 $('#tryrest').onclick=()=>{tab('map');failed=null;sel=null;k=1;clamp();useRest=false;$('#rest').checked=false;recalc()};
 
 colors();base=now=reach(null);panel();size();
-{const t=new URLSearchParams(location.search).get('tab');if(TABS.includes(t))tab(t)}
+{const t=new URLSearchParams(location.search).get('tab');tab(TABS.includes(t)?t:'site')}
 let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;lw=innerWidth;if(!$('#v-map').hidden)size()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();draw()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
