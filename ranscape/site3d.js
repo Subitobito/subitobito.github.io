@@ -115,13 +115,13 @@ export function create(onpick) {
   function pick(k) { picked = k; for (const [n, m] of Object.entries(M)) { m.emissive.set(n === 'antenna' ? COL.bbu : COL[n]); m.emissiveIntensity = n === k ? (n === 'antenna' ? .45 : .75) : 0; } for (const l of labels) l.e.classList.toggle('on', !!k && l.k === k); wake(); }
 
   /* camera */
-  const now = { t: V(1.5, 4.5, .5), r: 32, a: .55, p: 1.25 }; let want = null, idle = !still, W = 0, Hh = 0;
+  const now = { t: V(1.5, 4.5, .5), r: 32, a: .55, p: 1.25 }; let want = null, idle = !still, W = 0, Hh = 0, held = false;
   function go(v, soft) {
     view = v; root.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
     const as = W && Hh ? W / Hh : 1, fit = (h, wd) => Math.max(h, wd / as) / 2 / Math.tan(rad(16));
-    want = v === 'shelter' ? { t: V(SH.x, 1.3, SH.z), r: fit(3.9, 6.4) + 1.5, a: .22, p: 1.32 } : v === 'tower' ? { t: V(0, H - .7, 0), r: fit(5.4, 6.6), a: soft ? now.a : .7, p: 1.12 } : { t: V(1.3, H * .46, .3), r: fit(H + 4.5, 13), a: soft ? now.a : .5, p: 1.24 };
-    if (!soft) idle = !still && v !== 'shelter';
-    if (still || (soft && !cv.dataset.ready)) { now.t.copy(want.t); Object.assign(now, { r: want.r, a: want.a, p: want.p }); want = null; }
+    want = v === 'shelter' ? { t: V(SH.x, 1.3, SH.z), r: fit(3.9, 6.4) + 1.5, a: .22, p: 1.32 } : v === 'tower' ? { t: V(0, H - .7, 0), r: fit(5.4, 6.6), a: soft ? now.a : .7, p: 1.12 } : { t: V(1.3, H * .46, .3), r: fit(H + 4.5, 13) * (held ? 1.12 : 1), a: soft ? now.a : .5, p: 1.24 };
+    if (!soft) idle = !still && !held && v !== 'shelter';
+    if (still || held || (soft && !cv.dataset.ready)) { now.t.copy(want.t); Object.assign(now, { r: want.r, a: want.a, p: want.p }); want = null; }
     cv.dataset.ready = 1; wake();
   }
   function size() {
@@ -138,7 +138,7 @@ export function create(onpick) {
     if (want) { const e = 1 - Math.exp(-dt * 6); now.t.lerp(want.t, e); for (const k of ['r', 'a', 'p']) now[k] += (want[k] - now[k]) * e; if (Math.abs(want.r - now.r) < .02 && now.t.distanceTo(want.t) < .01) want = null; }
     else if (idle) now.a += dt * .12;
     cam.position.set(now.t.x + now.r * Math.sin(now.p) * Math.sin(now.a), Math.max(.4, now.t.y + now.r * Math.cos(now.p)), now.t.z + now.r * Math.sin(now.p) * Math.cos(now.a)); cam.lookAt(now.t);
-    for (const p of pulses) { p[2] = (p[2] + dt * .16) % 1; p[1].getPointAt(p[2], p[0].position); }
+    if (!held) for (const p of pulses) { p[2] = (p[2] + dt * .16) % 1; p[1].getPointAt(p[2], p[0].position); }
     gl.render(scene, cam);
     for (const l of labels) { tmp.copy(l.p).project(cam); const vis = l.views.split(' ').includes(view) && (W > 340 || view !== 'shelter' || l.k === picked); l.e.style.opacity = vis ? 1 : 0; const half = l.e.offsetWidth / 2 + 4; l.e.style.transform = `translate(${Math.max(half, Math.min(W - half, (tmp.x + 1) / 2 * W))}px,${Math.max(14, (1 - tmp.y) / 2 * Hh)}px) translate(-50%,-50%)`; }
     if (still && !want) { on = false; return; }
@@ -161,5 +161,5 @@ export function create(onpick) {
   root.querySelector('input').onchange = e => { showBeams = e.target.checked; for (const b of beams) b.visible = showBeams; wake(); };
 
   function theme(dark) { X.ground.color.set(dark ? '#2b3230' : '#dfe5e1'); X.pad.color.set(dark ? '#4a5157' : '#c3c9ce'); X.steel.color.set(dark ? '#98a2aa' : '#a3acb4'); X.edge.color.set(dark ? '#9fb9c6' : '#6f8794'); hemi.intensity = dark ? 1.3 : 2.1; sun.intensity = dark ? 1.9 : 2.4; wake(); }
-  return { root, show, pick, theme, go, mount(host) { if (root.parentNode !== host) { host.replaceChildren(root); W = 0; } size(); wake(); } };
+  return { root, show, pick, theme, go, hold(b) { held = b; }, mount(host) { if (root.parentNode !== host) { host.replaceChildren(root); W = 0; } size(); wake(); } };
 }

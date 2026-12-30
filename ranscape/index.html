@@ -43,6 +43,11 @@ h2{font-size:clamp(36px,4.6vw,56px);line-height:1.07;letter-spacing:-.03em;font-
 .dark{background:#000;color:#f5f5f7}.dark .cap{color:#a1a1a6}.dark .cap b{color:#f5f5f7}.dark .cap .r{color:#ff6961}.dark .cap .g{color:#30d158}
 .sea{background:#e3ecf1}
 #spat .art{position:absolute;inset:0}#spat .tx{background:linear-gradient(#e3ecf1 72%,rgba(227,236,241,0));padding-bottom:44px}#spat .cap{margin-top:auto}#spat .cap span{background:#fff;border-radius:999px;padding:9px 18px}
+/* equipment beside the site */
+#site{min-height:880px}.embed #site{min-height:0}
+#a-site{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;width:min(1080px,calc(100% - 48px));margin:0 auto}#a-site>div{position:relative;height:100%;inset:auto}
+.eq{text-align:left}.eq h3{margin:0 0 6px;font-size:19px;letter-spacing:-.01em}.eq button{display:grid;grid-template-columns:30px auto 1fr;gap:10px;align-items:baseline;width:100%;min-height:44px;padding:9px 10px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:16px;cursor:pointer}
+.eq button:hover{background:#ececf0}.eq b{font-size:19px;font-variant-numeric:tabular-nums}.eq small{font-size:14px;color:var(--muted);text-align:right}.eq [aria-pressed=true]{background:#fff;border-radius:12px;border-color:transparent;box-shadow:inset 0 0 0 2px var(--blue)}
 /* four figures under every picture */
 .fx{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);width:min(1000px,calc(100% - 48px));margin:0 auto 26px;padding:16px 0 0;border-top:1px solid var(--line)}
 .fx div{display:flex;flex-direction:column-reverse;padding:0 10px}.fx div+div{border-left:1px solid var(--line)}
@@ -77,7 +82,8 @@ footer{border-top:1px solid var(--line);margin:0 24px;padding:20px 0 32px;font-s
 .embed .tx{padding-top:38px}.embed .pn h2{font-size:clamp(32px,4vw,48px)}.embed .pn .tx p{font-size:clamp(17px,1.7vw,21px)}
 @media (max-width:760px){.pn{height:720px;min-height:0}.tx{padding:44px 20px 0}.head nav a:not(:last-child){display:none}.head div{padding:0 16px}
  #a-conf{padding:16px}.ex{gap:6px;margin-top:14px}.ex button{padding:0 11px;font-size:14px}.cli pre{font-size:12px;padding:14px}.cap{padding:0 16px 18px;font-size:15px}.embed .pn{height:660px}.embed .tabs{padding:10px;gap:4px}.tabs>div{margin:0}.tabs [role=tab]{padding:0 14px}}
-@media (max-width:760px){.fx{grid-template-columns:1fr 1fr;gap:12px 0;width:calc(100% - 32px);margin-bottom:18px;padding-top:12px}.fx div:nth-child(3){border-left:0}.fx dd{font-size:22px}.fx dt{font-size:13px;margin-top:1px}.one .s3-l span:not(.on){visibility:hidden}}
+@media (max-width:760px){.fx{grid-template-columns:1fr 1fr;gap:12px 0;width:calc(100% - 32px);margin-bottom:18px;padding-top:12px}.fx div:nth-child(3){border-left:0}.fx dd{font-size:22px}.fx dt{font-size:13px;margin-top:1px}#a-site .s3-l{display:none}
+ #site{height:900px;min-height:0}.embed #site{height:660px}#a-site{display:flex;flex-direction:column;gap:6px;width:calc(100% - 32px);align-items:stretch}#a-site>div{flex:1;min-height:0;height:auto}.eq{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.eq h3,.eq small{display:none}.eq button{grid-template-columns:20px 1fr;min-height:36px;padding:6px 4px;gap:6px;font-size:14px}.eq b{font-size:16px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
@@ -86,9 +92,9 @@ footer{border-top:1px solid var(--line);margin:0 24px;padding:20px 0 32px;font-s
 <header class="head"><div><a href="../"><b>Subiyanto <span>Portfolio</span></b></a><nav aria-label="Modules"><a href="#site">Site detail</a><a href="#topo">Topology</a><a href="#spat">Site map</a><a href="#inv">Inventory</a><a href="#conf">Configuration</a><a href="#dash">Dashboard</a><button type="button" class="quiet" data-pause>Pause motion</button></nav></div></header>
 <main class="demo">
   <div class="tabs"><div role="tablist" aria-label="Modules"></div><button type="button" class="quiet" data-pause aria-label="Pause motion"></button></div>
-  <section class="pn on" id="site"><div class="tx"><h1 class="full">RANscape</h1><h2 class="part" hidden>Site detail</h2><p class="full">RAN topology, inventory and configuration in one place</p><p class="part" hidden>Look inside a radio site, from the antennas to the batteries.</p>
+  <section class="pn on" id="site"><div class="tx"><h1 class="full">RANscape</h1><h2 class="part" hidden>Site detail</h2><p class="full">RAN topology, inventory and configuration in one place</p><p class="part" hidden>One radio site and everything on it.</p>
     <div class="go"><a class="btn main" href="#topo">Take a look</a><a class="btn" href="demo.html">Try the full demo</a></div></div>
-    <div class="art a3" id="a-site"><div><p>Now loading...</p></div></div><p class="cap"></p><dl class="fx"></dl></section>
+    <div class="art a3" id="a-site"><div><p>Now loading...</p></div><section class="eq" aria-label="Equipment at this site"></section></div><p class="cap"></p><dl class="fx"></dl></section>
   <section class="pn dark" id="topo"><div class="tx"><h2>Topology</h2><p>A router fails. Traffic finds another way.</p></div>
     <div class="art"><canvas role="img" aria-label="Network links with traffic moving to the core. One router after another fails and the traffic takes another route"></canvas></div><p class="cap"></p><dl class="fx"></dl></section>
   <section class="pn sea" id="spat"><div class="tx"><h2>Site map</h2><p>Drop a pin. See the nearest sites and where they point.</p></div>
@@ -209,18 +215,20 @@ const ONE=by['SITE-0001'],UP=ONE.adj[0][0];
 const three=(()=>{
   let v=null,ask=false,bad=false,at=null,view='',want=null;
   const use=(host,w,k)=>{want=[host,w,k];
-    if(!ask){ask=true;import('./site3d.js').then(m=>{v=m.create(()=>{});v.show({id:ONE.id,h:ONE.cells[0].h||32,az:ONE.az,five:true,bad:[false,false,false],mw:(Math.atan2(UP.x-ONE.x,ONE.y-UP.y)*180/Math.PI+360)%360});use(...want)}).catch(()=>{bad=true;use(...want)})}
+    if(!ask){ask=true;import('./site3d.js?v=2').then(m=>{v=m.create(()=>{});v.show({id:ONE.id,h:ONE.cells[0].h||32,az:ONE.az,five:true,bad:[false,false,false],mw:(Math.atan2(UP.x-ONE.x,ONE.y-UP.y)*180/Math.PI+360)%360});use(...want)}).catch(()=>{bad=true;use(...want)})}
     if(bad&&at!==host){at=host;host.innerHTML='<p>The 3D picture could not load.</p>'}
-    if(!v)return;if(at!==host){at=host;view='';v.mount(host)}if(w!==view){view=w;v.go(w)}v.pick(k)};
+    if(!v)return;if(at!==host){at=host;view='';v.hold(host.parentNode.id==='a-site');v.mount(host)}if(w!==view){view=w;v.go(w)}v.pick(k)};
   return{use,here:h=>at===h};
 })();
 
-/* ---------- site detail: a camera tour of one site ---------- */
+/* ---------- site detail: the whole site, standing still, with its equipment beside it ---------- */
 const site=(()=>{
-  const s=sheet('site'),host=$('#a-site>div'),STEP=2.8,path=[];for(let x=ONE,seen=new Set();x;){path.push(x.id);seen.add(x);if(x.t==='core')break;const o=['ran','mw','acc','agg','core'],n=x.adj.map(a=>a[0]).filter(n=>!seen.has(n)&&n.t!=='ran').sort((a,b)=>o.indexOf(b.t)-o.indexOf(a.t))[0];x=n}
-  const S=[['site',null,'<b>'+ONE.id+'</b> &nbsp; 4G and 5G, '+ONE.cells.length+' cells'],['tower','antenna','<b>3 antennas</b>, '+ONE.cells[0].h+' m above the ground'],['tower','radio','<b>6 radio units</b>, one 4G and one 5G behind each antenna'],['site','dish','<b>Microwave link</b> to '+UP.id],['shelter','bbu','<b>1 baseband unit</b> runs all '+ONE.cells.length+' cells'],['shelter','battery','<b>8 batteries</b> keep it on when the power fails'],['site',null,'Path to the core: <b>'+path.map(p=>'<span class="nb">'+p+'</span>').join(' › ')+'</b>']];
-  let cur=-1;
-  return{len:S.length*STEP,rest:0,s,hops:path.length-1,draw(t){const n=Math.floor(t/STEP)%S.length;if(n!==cur||!three.here(host)){cur=n;host.classList.toggle('one',!!S[n][1]);three.use(host,S[n][0],S[n][1])}s.say('<span>'+S[n][2]+'</span>')}};
+  const s=sheet('site'),host=$('#a-site>div'),eq=$('#a-site .eq'),path=[];for(let x=ONE,seen=new Set();x;){path.push(x.id);seen.add(x);if(x.t==='core')break;const o=['ran','mw','acc','agg','core'],n=x.adj.map(a=>a[0]).filter(n=>!seen.has(n)&&n.t!=='ran').sort((a,b)=>o.indexOf(b.t)-o.indexOf(a.t))[0];x=n}
+  const E=[['antenna',3,'Antennas','facing '+[0,120,240].map(a=>(ONE.az+a)%360+'°').join(', ')],['radio',6,'Radio units','4G L1800 and 5G N2100'],['dish',1,'Microwave antenna','to '+UP.id],['bbu',1,'Baseband unit','runs '+ONE.cells.length+' cells'],['transport',1,'Indoor unit','for microwave, 1 Gbps'],['power',4,'Power modules','in the shelter'],['battery',8,'Batteries','backup power']];
+  let k=null;
+  eq.innerHTML='<h3>Equipment</h3>'+E.map(e=>'<button type="button" data-k="'+e[0]+'" aria-pressed="false"><b>'+e[1]+'</b><span>'+e[2]+'</span><small>'+e[3]+'</small></button>').join('');
+  eq.onclick=e=>{const b=e.target.closest('button');if(!b)return;auto=false;k=k===b.dataset.k?null:b.dataset.k;[...eq.querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));three.use(host,'site',k)};
+  return{len:10,rest:0,s,hops:path.length-1,draw(){if(!three.here(host))three.use(host,'site',k);s.say('<span>Path to the core: <b>'+path.map(p=>'<span class="nb">'+p+'</span>').join(' › ')+'</b></span>')}};
 })();
 
 /* ---------- inventory: a radio site in 3D, a router link, a microwave link ---------- */
